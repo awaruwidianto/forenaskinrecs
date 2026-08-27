@@ -8,8 +8,21 @@
 <style>
 :root { --pink:#d94f8c; --soft:#fff1f7; --deep:#9f285e; --ink:#322936; --muted:#7b6c75; --line:#f2c3d8; }
 * { box-sizing:border-box; }
-body { margin:0; font-family: Arial, 'Helvetica Neue', sans-serif; background:linear-gradient(135deg,#fff8fb,#fbe6f0); color:var(--ink); }
-.app { max-width:980px; margin:28px auto; padding:0 18px; }
+body { margin:0; min-height:100vh; font-family: Arial, 'Helvetica Neue', sans-serif; background:linear-gradient(135deg,#fff8fb,#fbe6f0,#eef8ff,#f4efff); background-size:300% 300%; animation:uiPastelShift 18s ease infinite; color:var(--ink); overflow-x:hidden; }
+@keyframes uiPastelShift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+.cute-bg { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.cute-bg .dino { position:absolute; left:-90px; top:14%; font-size:42px; opacity:.34; filter:drop-shadow(0 8px 9px rgba(130,80,120,.08)); animation:dinoFly 24s linear infinite; }
+.cute-bg .sparkle { position:absolute; opacity:.22; font-size:18px; animation:floatCute 7s ease-in-out infinite; }
+.cute-bg .s1 { left:8%; top:72%; animation-delay:-1s; }
+.cute-bg .s2 { left:88%; top:24%; animation-delay:-3s; font-size:15px; }
+.cute-bg .s3 { left:72%; top:82%; animation-delay:-5s; font-size:14px; }
+.cute-bg .cloud { position:absolute; opacity:.16; font-size:34px; animation:cloudDrift 30s linear infinite; }
+.cute-bg .c1 { top:8%; left:-60px; }
+.cute-bg .c2 { top:62%; left:-90px; animation-delay:-15s; font-size:27px; }
+@keyframes dinoFly { 0%{transform:translateX(0) translateY(0) rotate(-5deg);} 25%{transform:translateX(30vw) translateY(25px) rotate(4deg);} 50%{transform:translateX(60vw) translateY(-12px) rotate(-2deg);} 75%{transform:translateX(90vw) translateY(18px) rotate(3deg);} 100%{transform:translateX(calc(100vw + 180px)) translateY(0) rotate(-5deg);} }
+@keyframes floatCute { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-16px) scale(1.08);} }
+@keyframes cloudDrift { from{transform:translateX(0);} to{transform:translateX(calc(100vw + 180px));} }
+.app { position:relative; z-index:1; max-width:980px; margin:28px auto; padding:0 18px; }
 .panel { background:rgba(255,255,255,.88); border:1px solid #f6c8db; border-radius:24px; box-shadow:0 18px 45px rgba(159,40,94,.13); overflow:hidden; }
 .header { display:flex; align-items:center; gap:18px; padding:26px 30px; background:linear-gradient(90deg,#fff,#ffe9f3); border-bottom:1px solid #f4bfd4; }
 .winicon { width:48px; height:48px; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 1px #f3aeca, 0 8px 18px rgba(217,79,140,.18); }
@@ -61,10 +74,15 @@ button { border:0; border-radius:999px; height:46px; padding:0 22px; font-weight
 .footer { position:absolute; left:16mm; right:16mm; bottom:10mm; border-top:1px solid #f1c2d6; padding-top:7px; color:#7b6c75; font-size:9.5px; text-align:center; }
 @media(max-width:720px) { .form { grid-template-columns:1fr; padding:22px; } .header { padding:22px; } }
 @page { size:A4 portrait; margin:0; }
-@media print { body { background:#fff; } .app { display:none; } #reportWrap { position:static; width:210mm; } .report { box-shadow:none; margin:0; } }
+@media print { body { background:#fff; animation:none; } .app, .cute-bg { display:none; } #reportWrap { position:static; width:210mm; } .report { box-shadow:none; margin:0; } }
 </style>
 </head>
 <body>
+<div class="cute-bg" aria-hidden="true">
+  <div class="dino">🦕</div>
+  <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
+  <div class="sparkle s1">✦</div><div class="sparkle s2">♡</div><div class="sparkle s3">✧</div>
+</div>
 <div class="app">
   <div class="panel">
     <div class="header">
@@ -129,7 +147,7 @@ function removePatientRow(btn) {
 function getAssignedPatients() {
  const counts = {};
  return patientRows().map(row => {
-  const name = row.querySelector('.patient-name').value.trim();
+  const name = row.querySelector('.patient-name').value.trim().toUpperCase();
   const category = row.querySelector('.patient-category').value;
   counts[category] = counts[category] || 0;
   const variant = VARIANT_ORDER[counts[category] % VARIANT_ORDER.length];
@@ -182,7 +200,7 @@ document.getElementById('toolForm').addEventListener('submit', async function(e)
  for (const patient of patients) {
   const meta = buildReport(patient);
   const skinTypeCaps = meta.key.split('_')[0].toUpperCase();
-  const filename = `${safeFile(meta.name)}_${safeFile(skinTypeCaps)}.pdf`;
+  const filename = `${safeFile(meta.name)}_${safeFile(skinTypeCaps)}.pdf`.toUpperCase();
   const opt={ margin:0, filename, image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2, useCORS:true, backgroundColor:'#ffffff'}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} };
   await html2pdf().set(opt).from(document.getElementById('report')).save();
   await sleep(500);
